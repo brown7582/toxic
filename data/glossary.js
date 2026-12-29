@@ -13,5 +13,6 @@ module.exports=[
 ["사이카신","cycasin"],["그레이아노톡신","grayanotoxin"],["디곡신 특이 Fab","digoxin-specific Fab"],["콜히친","colchicine"],["탁신","taxine"],["래피드","raphide"],["피신","ficin"],["소랄렌","psoralen"],["피쿠신","ficusin"],
 ["비타민 K 에폭사이드 환원효소","vitamin K epoxide reductase"],["와파린","warfarin"],["쿠마테트라릴","coumatetralyl"],["클로르파시논","chlorphacinone"],["디파시논","diphacinone"],["브로디파쿰","brodifacoum"],["브로마디올론","bromadiolone"],["디페나쿰","difenacoum"],["디페티알론","difethialone"],
 ["니코틴","nicotine"],["디기탈리스","digitalis"],["디클로르보스","dichlorvos"],["라우릴황산나트륨","sodium lauryl sulfate"],["모르핀","morphine"],["미토콘드리아","mitochondria"],["알룰로스","allulose"],["에리스리톨","erythritol"],["카바메이트","carbamate"],["코카인","cocaine"],["페노티아진","phenothiazine"],["피루브산","pyruvate"],["알칼로이드","alkaloid"],["젖산링거","lactated Ringer's"],["글루쿠론산","glucuronic acid"],["글리코겐","glycogen"],["케타민","ketamine"],["펜토바르비탈","pentobarbital"],["바륨","barium"],["이오헥솔","iohexol"],["시아나이드","cyanide"],
+["벤토나이트","bentonite"],["아티파메졸","atipamezole"],
 ["살리실산메틸","methyl salicylate"],["렙토스피라","leptospirosis"],["에를리키아증","ehrlichiosis"],["폰빌레브란트병","von Willebrand disease"],["쿰스","Coombs"],["이버멕틴","ivermectin"],["스트리크닌","strychnine"],["페니트렘 A","penitrem A"],["미오글로빈뇨","myoglobinuria"],["메트헤모","methemo"]
 ].filter(([k])=>k!=="메트헤모"&&k!=="SAMe");

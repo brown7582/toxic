@@ -12,9 +12,9 @@ const rxj=RX.map(([l,r])=>[l,r.source]);
 const hits=Object.fromEntries(D.map(e=>[e.n,e.kw.map(k=>{const w=k.replace('*','');return [k,RX.filter(([l,r])=>r.test(w)).map(([l])=>l)]})]));
 const rows=D.map(e=>{const c=C[e.n];return {id:E[e.n].id,ev:E[e.n].ev,ph:P[e.n]||[],dt:T[e.n]||{},cx:K[e.n]||null,alt:ST.alt.map((a,i)=>(a.for?a.for.includes(e.n):a.when.some(w=>(c.tx||'').includes(w)))?i:-1).filter(i=>i>=0),n:e.n,g:e.g,sp:e.sp,lv:e.lv,dose:e.dose,onset:e.onset,note:e.note,h:hits[e.n].map(([k,h])=>[k,h.length?1:0]),fp:FP[e.n]||[],tx:c.tx,an:c.an,tl:c.tl,lab:c.lab,src:[...new Set([...e.src,...(c.s||[]),...ST.alt.filter(a=>a.for?a.for.includes(e.n):a.when.some(w=>(c.tx||'').includes(w))).flatMap(a=>a.src)])]}});
 let tot=0,caught=0;rows.forEach(r=>r.h.forEach(([k,c])=>{tot++;caught+=c}));
-const ORDER=['음식','사람 약','기호품·마약류','쥐약·살충제','생활화학','원예·비료','식물','이물'];
+const ORDER=['음식','사람 약','동물 약','기호품·마약류','쥐약·살충제','생활화학','원예·비료','식물','동물 독','이물'];
 const groups=[...new Set(D.map(e=>e.g))].sort((a,b)=>(ORDER.indexOf(a)+99)%99-(ORDER.indexOf(b)+99)%99);
-const stk=Object.fromEntries([...ST.have.map(k=>[k,['h','병원 있음']]),...ST.none.map(k=>[k,['n','병원 없음']]),...ST.psy.map(k=>[k,['p','향정']])]);
+const stk=Object.fromEntries([...ST.have.map(k=>[k,['h','원내 있음']]),...ST.none.map(k=>[k,['n','원내 없음']]),...ST.psy.map(k=>[k,['p','원내 없음 (향정)']])]);
 const gstat=groups.map(g=>{let t=0,c=0;rows.filter(r=>r.g===g).forEach(r=>r.h.forEach(x=>{t++;c+=x[1]}));return [g,t,c]});
 const gk=GL.map(x=>x[0]).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
 const S=Object.fromEntries(Object.entries(SRC).filter(([k])=>rows.some(r=>r.src.includes(k))));
@@ -111,6 +111,9 @@ ul.ths li .v small{font-size:12px;font-weight:500;color:var(--mut)}
 .stk.n{background:light-dark(#fde7e5,#4a1a17);color:var(--red)}
 .stk.p{background:var(--hair);color:var(--mut)}
 p.alt{margin:16px 0 0;padding:14px 16px;border-radius:14px;background:var(--bg);font-size:15px;line-height:1.5}
+.uh,.un,.up{text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-skip-ink:none}
+.uh{text-decoration-color:light-dark(#2e9e4f,#5fd37f)}
+.un,.up{text-decoration-color:light-dark(#8a4fd1,#c39bff)}
 .ko{font-size:.7em;font-weight:400;color:var(--mut);opacity:.8;margin-left:.25em;letter-spacing:0}
 .calc .row{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:flex-end}
 .calc .f{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--mut)}
@@ -225,7 +228,7 @@ function chart(ev){if(!ev.length)return '';const mx=Math.max(...ev.map(x=>x[2]))
  const ax=TK.slice(0,mi+1).map((t,i)=>'<b style="left:'+(i/mi*100)+'%">'+TL[i]+'</b>').join('');
  const used=[...new Set(ev.map(x=>x[0]))];
  return '<section class="pan"><h3>시간축</h3><div class="tl">'+rows+'</div><div class="axis" aria-hidden="true">'+ax+'</div><div class="leg">'+used.map(t=>'<span><i class="c'+t+'"></i>'+TN[t]+'</span>').join('')+'</div><p class="foot" style="margin-top:12px">가로축은 섭취 후 시간이며 앞쪽을 넓게 그렸습니다.</p></section>'}
-const STK=${JSON.stringify(stk)},ALT=${JSON.stringify(ST.alt.map(a=>a.text))},STP=new RegExp('(?<![가-힣A-Za-z])('+${JSON.stringify(Object.keys(stk).filter(k=>!GL.some(g=>g[0]===k)).join('|'))}+')(?![가-힣A-Za-z])');
+const STK=${JSON.stringify(stk)},ALT=${JSON.stringify(ST.alt.map(a=>a.text))},STP=new RegExp('(?<![가-힣A-Za-z])('+${JSON.stringify(Object.keys(stk).filter(k=>!GL.some(g=>g[0]===k)).join('|'))}+')(?![가-힣A-Za-z])'),STPG=new RegExp(STP.source,'g');
 const CS={};let CURID='';
 const fmt=v=>!isFinite(v)?'–':v>=100?Math.round(v).toLocaleString():v>=10?v.toFixed(1).replace(/\\.0$/,''):v>=1?v.toFixed(2).replace(/\\.?0+$/,''):String(+v.toPrecision(2));
 function cst(e){const x=e.cx;return CS[e.id]||(CS[e.id]={w:'',p:0,a:'',c:x.p[0][3]??'',sp:e.sp==='c'?'c':'d'})}
@@ -255,7 +258,7 @@ function riskRows(e){const P=String(e.dose||'').split(/\\.\\s+/).map(s=>s.replac
  const lab=R.some(r=>r[0]);
  return '<section class="risk"><h3 class="rh">위험 기준</h3><dl class="rr'+(lab?'':' nolab')+'">'+R.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+gl(v)+'</dd></div>').join('')+'</dl></section>'}
 function risk(e){return e.cx?calc(e):riskRows(e)}
-function gtx(x){return gl(x).replace(STP,m=>m+'<span class="stk '+STK[m][0]+'">'+STK[m][1]+'</span>').replace(/<span class="ko">([^<]+)<\\/span>/g,(m,k)=>m+(STK[k]?'<span class="stk '+STK[k][0]+'">'+STK[k][1]+'</span>':''))}
+function gtx(x){return esc(x).replace(GRX,m=>{const c=STK[m],h=GM[m]+'<span class="ko">'+m+'</span>';return c?'<span class="u'+c[0]+'" title="'+c[1]+'">'+h+'</span>':h}).replace(STPG,m=>'<span class="u'+STK[m][0]+'" title="'+STK[m][1]+'">'+m+'</span>')}
 function bindCalc(){$('main').addEventListener('input',ev=>{const t=ev.target;if(!t.closest('#calc'))return;const e=D.find(x=>x.id===CURID);if(!e||!e.cx)return;const st=cst(e);
  if(t.id==='cw')st.w=t.value;else if(t.id==='ca')st.a=t.value;else if(t.id==='cc')st.c=t.value;else if(t.name==='csp')st.sp=t.value;else if(t.id==='cp'){st.p=+t.value;st.c=e.cx.p[st.p][3]??'';$('calc').outerHTML=calc(e);$('cp').focus();return}
  if(t.name==='csp'){$('calc').outerHTML=calc(e);$('csp'+st.sp).focus();return}
@@ -288,7 +291,7 @@ function draw(){const L=filt();const h=location.hash.slice(1);const wide=matchMe
  if(!cur&&wide)cur=(L[0]||D[0]).id;CURID=cur;
  document.body.classList.toggle('show',!!h);
  let nav='';G.forEach(g=>{const it=L.filter(e=>e.g===g);if(!it.length)return;nav+='<h2>'+esc(g)+'</h2>'+it.map(e=>'<a href="#'+e.id+'"'+(cur===e.id?' aria-current="page"':'')+'><i class="dot d'+e.lv+'" aria-label="'+LVN[e.lv]+'"></i><span>'+gl(e.n)+'</span>'+(e.an?'<span class="an">해독제</span>':'')+'</a>').join('')});
- nav+=(L.length?'':'<p class="cnt">맞는 물질이 없습니다.</p>')+'<p class="cnt">'+L.length+'개 표시 · <i class="dot d3" style="display:inline-block"></i> 응급 <i class="dot d2" style="display:inline-block"></i> 양 따라 <i class="dot d1" style="display:inline-block"></i> 경미</p><a class="chk" href="#check"'+(cur==='check'?' aria-current="page"':'')+'>문진표 검색어 점검</a>';
+ nav+=(L.length?'':'<p class="cnt">맞는 물질이 없습니다.</p>')+'<p class="cnt">'+L.length+'개 표시 · <i class="dot d3" style="display:inline-block"></i> 응급 <i class="dot d2" style="display:inline-block"></i> 양 따라 <i class="dot d1" style="display:inline-block"></i> 경미<br>처치의 약 이름: <span class="uh">초록 밑줄</span> 원내 있음, <span class="un">보라 밑줄</span> 원내 없음</p><a class="chk" href="#check"'+(cur==='check'?' aria-current="page"':'')+'>문진표 검색어 점검</a>';
  $('nav').innerHTML=nav;
  const q=$('q').value.trim();
  if(q){const hh=[...new Set(RX.filter(([l,r])=>r.test(q)).map(([l])=>l))];$('probe').innerHTML='지금 문진표 규칙: '+(hh.length?'<b>'+esc(hh.join(', '))+'</b> 묶음에 걸림':'<b>어느 묶음에도 안 걸림</b>');}else $('probe').textContent='';
