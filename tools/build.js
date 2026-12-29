@@ -10,7 +10,7 @@ if(!line){console.error('ING_RX 를 찾지 못했습니다');process.exit(1)}
 const RX=vm.runInNewContext('('+line.replace(/^const ING_RX=/,'').replace(/;\s*$/,'')+')',Object.create(null));
 const rxj=RX.map(([l,r])=>[l,r.source]);
 const hits=Object.fromEntries(D.map(e=>[e.n,e.kw.map(k=>{const w=k.replace('*','');return [k,RX.filter(([l,r])=>r.test(w)).map(([l])=>l)]})]));
-const rows=D.map(e=>{const c=C[e.n];return {id:E[e.n].id,ev:E[e.n].ev,ph:P[e.n]||[],dt:T[e.n]||{},cx:K[e.n]||null,alt:ST.alt.for.includes(e.n)?1:0,n:e.n,g:e.g,sp:e.sp,lv:e.lv,dose:e.dose,onset:e.onset,note:e.note,h:hits[e.n].map(([k,h])=>[k,h.length?1:0]),fp:FP[e.n]||[],tx:c.tx,an:c.an,tl:c.tl,lab:c.lab,src:[...new Set([...e.src,...(c.s||[]),...(ST.alt.for.includes(e.n)?ST.alt.src:[])])]}});
+const rows=D.map(e=>{const c=C[e.n];return {id:E[e.n].id,ev:E[e.n].ev,ph:P[e.n]||[],dt:T[e.n]||{},cx:K[e.n]||null,alt:ST.alt.map((a,i)=>(a.for?a.for.includes(e.n):a.when.some(w=>(c.tx||'').includes(w)))?i:-1).filter(i=>i>=0),n:e.n,g:e.g,sp:e.sp,lv:e.lv,dose:e.dose,onset:e.onset,note:e.note,h:hits[e.n].map(([k,h])=>[k,h.length?1:0]),fp:FP[e.n]||[],tx:c.tx,an:c.an,tl:c.tl,lab:c.lab,src:[...new Set([...e.src,...(c.s||[]),...ST.alt.filter(a=>a.for?a.for.includes(e.n):a.when.some(w=>(c.tx||'').includes(w))).flatMap(a=>a.src)])]}});
 let tot=0,caught=0;rows.forEach(r=>r.h.forEach(([k,c])=>{tot++;caught+=c}));
 const ORDER=['음식','사람 약','기호품·마약류','쥐약·살충제','생활화학','원예·비료','식물','이물'];
 const groups=[...new Set(D.map(e=>e.g))].sort((a,b)=>(ORDER.indexOf(a)+99)%99-(ORDER.indexOf(b)+99)%99);
@@ -225,7 +225,7 @@ function chart(ev){if(!ev.length)return '';const mx=Math.max(...ev.map(x=>x[2]))
  const ax=TK.slice(0,mi+1).map((t,i)=>'<b style="left:'+(i/mi*100)+'%">'+TL[i]+'</b>').join('');
  const used=[...new Set(ev.map(x=>x[0]))];
  return '<section class="pan"><h3>시간축</h3><div class="tl">'+rows+'</div><div class="axis" aria-hidden="true">'+ax+'</div><div class="leg">'+used.map(t=>'<span><i class="c'+t+'"></i>'+TN[t]+'</span>').join('')+'</div><p class="foot" style="margin-top:12px">가로축은 섭취 후 시간이며 앞쪽을 넓게 그렸습니다.</p></section>'}
-const STK=${JSON.stringify(stk)},ALT=${JSON.stringify(ST.alt.text)};
+const STK=${JSON.stringify(stk)},ALT=${JSON.stringify(ST.alt.map(a=>a.text))},STP=new RegExp('(?<![가-힣A-Za-z])('+${JSON.stringify(Object.keys(stk).filter(k=>!GL.some(g=>g[0]===k)).join('|'))}+')(?![가-힣A-Za-z])');
 const CS={};let CURID='';
 const fmt=v=>!isFinite(v)?'–':v>=100?Math.round(v).toLocaleString():v>=10?v.toFixed(1).replace(/\\.0$/,''):v>=1?v.toFixed(2).replace(/\\.?0+$/,''):String(+v.toPrecision(2));
 function cst(e){const x=e.cx;return CS[e.id]||(CS[e.id]={w:'',p:0,a:'',c:x.p[0][3]??'',sp:e.sp==='c'?'c':'d'})}
@@ -255,7 +255,7 @@ function riskRows(e){const P=String(e.dose||'').split(/\\.\\s+/).map(s=>s.replac
  const lab=R.some(r=>r[0]);
  return '<section class="risk"><h3 class="rh">위험 기준</h3><dl class="rr'+(lab?'':' nolab')+'">'+R.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+gl(v)+'</dd></div>').join('')+'</dl></section>'}
 function risk(e){return e.cx?calc(e):riskRows(e)}
-function gtx(x){return gl(x).replace(/<span class="ko">([^<]+)<\\/span>/g,(m,k)=>m+(STK[k]?'<span class="stk '+STK[k][0]+'">'+STK[k][1]+'</span>':''))}
+function gtx(x){return gl(x).replace(STP,m=>m+'<span class="stk '+STK[m][0]+'">'+STK[m][1]+'</span>').replace(/<span class="ko">([^<]+)<\\/span>/g,(m,k)=>m+(STK[k]?'<span class="stk '+STK[k][0]+'">'+STK[k][1]+'</span>':''))}
 function bindCalc(){$('main').addEventListener('input',ev=>{const t=ev.target;if(!t.closest('#calc'))return;const e=D.find(x=>x.id===CURID);if(!e||!e.cx)return;const st=cst(e);
  if(t.id==='cw')st.w=t.value;else if(t.id==='ca')st.a=t.value;else if(t.id==='cc')st.c=t.value;else if(t.name==='csp')st.sp=t.value;else if(t.id==='cp'){st.p=+t.value;st.c=e.cx.p[st.p][3]??'';$('calc').outerHTML=calc(e);$('cp').focus();return}
  if(t.name==='csp'){$('calc').outerHTML=calc(e);$('csp'+st.sp).focus();return}
@@ -270,7 +270,7 @@ function detail(e){const nq=norm($('q').value.trim());const fk=new Set(e.fp.map(
  +(e.ph.length?'<section class="pan"><h3>병기별 경과</h3><div class="phs">'+e.ph.map((p,i)=>'<div class="ph"><div class="no">'+(i+1)+'</div><h4>'+gl(p[0])+'</h4><p class="when">'+esc(p[1])+'</p><p>'+gl(p[2])+'</p></div>').join('')+'</div></section>':'')
  +chart(e.ev)
  +(tl&&!e.ev.length?'<section class="pan"><h3>경과</h3><p class="txt">'+gl(tl)+'</p></section>':'')
- +'<div class="two"><section class="pan"><h3>처치 방향</h3><ol class="steps">'+split(e.tx).map(x=>'<li>'+gtx(x)+'</li>').join('')+'</ol>'+(e.alt?'<p class="alt">'+gtx(ALT)+'</p>':'')+'</section>'
+ +'<div class="two"><section class="pan"><h3>처치 방향</h3><ol class="steps">'+split(e.tx).map(x=>'<li>'+gtx(x)+'</li>').join('')+'</ol>'+e.alt.map(i=>'<p class="alt">'+gtx(ALT[i])+'</p>').join('')+'</section>'
  +'<section class="pan"><h3>검사와 시기</h3><ul class="ticks">'+(split(e.lab).map(x=>'<li>'+gl(x)+'</li>').join('')||'<li class="muted">원문에 정해진 검사 없음</li>')+'</ul>'
  +(e.ev.length&&tl?'<h3 style="margin-top:22px">시간 메모</h3><ul class="ticks">'+split(tl).map(x=>'<li>'+gl(x)+'</li>').join('')+'</ul>':'')+'</section></div>'
  +(()=>{const d=e.dt,L=[['기전',d.mech],['체내 동태',d.kin],['진단·감별',d.dx],['예후',d.px]].filter(x=>x[1]);return L.length?'<details class="more" style="margin-top:20px"><summary>자세히 보기</summary><section class="pan deep">'+L.map(([h,t])=>'<div><h4>'+h+'</h4><p>'+gl(t)+'</p></div>').join('')+'</section></details>':''})()

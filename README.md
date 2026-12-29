@@ -27,7 +27,7 @@
 | `data/false-positives.js` | 다른 말과 겹쳐 오탐이 날 수 있는 검색어 |
 | `data/calculator.js` | 용량 계산기: 제품별 함량, 출처 기준선(증상·LD50). LD100은 넣지 않음 |
 | `data/glossary.js` | 한글 음차 → 영어 표기 (화면에 영어 + 작은 한글로 표시) |
-| `data/clinic-stock.js` | 병원 상비약(있음·없음·향정)과 diazepam이 없을 때의 대안 문구 |
+| `data/clinic-stock.js` | 병원 상비약(있음·없음·향정)과 없는 약(diazepam, apomorphine) 대신 쓸 방법 |
 | `tools/build.js` | data 를 읽어 index.html 을 만듦 |
 | `tools/check-munjin.js` | 보호자 검색어가 munjin 문진표 규칙에 걸리는지 점검 |
 
