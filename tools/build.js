@@ -186,14 +186,14 @@ main{padding-top:48px}
 .axis{margin-left:0}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-:root.pc[data-theme=dark]{--bg:#0B1220;--side:#0F1726;--pan:#141D2E;--hair:rgba(255,255,255,.12)}:root.pc main{zoom:.86;max-width:none;padding:34px clamp(18px,3vw,40px) 70px}:root.pc .title{font-size:clamp(32px,3.8vw,48px)}:root.pc .lede{max-width:none}:root.pc .risk{max-width:none}:root.pc .big{font-size:clamp(60px,8vw,104px)}</style><script>/* PC 앱 안에서 열 때(?pc=1) PC 앱의 밝게·어둡게와 색을 따름 (12/31 원장). 내용은 그대로 */(function(){try{var q=new URLSearchParams(location.search);if(q.get("pc")!=="1")return;var d=document.documentElement;d.classList.add("pc");d.setAttribute("data-theme",q.get("theme")==="dark"?"dark":"light");var t=q.get("tc");if(t&&/^[0-9a-fA-F]{6}$/.test(t))d.style.setProperty("--sel","#"+t)}catch(e){}})();</script></head><body>
+:root.pc[data-theme=dark]{--bg:#0B1220;--side:#0F1726;--pan:#141D2E;--hair:rgba(255,255,255,.12)}:root.pc main{zoom:.86;max-width:none;padding:34px clamp(18px,3vw,40px) 70px}:root.pc .title{font-size:clamp(32px,3.8vw,48px)}:root.pc .lede{max-width:none}:root.pc .risk{max-width:none}:root.pc .big{font-size:clamp(60px,8vw,104px)}:root.pc .app{grid-template-columns:280px minmax(0,1fr)}:root.pc,:root.pc *{scrollbar-width:thin;scrollbar-color:rgba(127,140,160,.35) transparent}.tog label[data-ko]{position:relative}.tog label[data-ko]:hover::after{content:attr(data-ko);position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;line-height:1.4;padding:4px 8px;border-radius:6px;white-space:nowrap;z-index:5;pointer-events:none}</style><script>/* PC 앱 안에서 열 때(?pc=1) PC 앱의 밝게·어둡게와 색을 따름 (12/31 원장). 내용은 그대로 */(function(){try{var q=new URLSearchParams(location.search);if(q.get("pc")!=="1")return;var d=document.documentElement;d.classList.add("pc");d.setAttribute("data-theme",q.get("theme")==="dark"?"dark":"light");var t=q.get("tc");if(t&&/^[0-9a-fA-F]{6}$/.test(t))d.style.setProperty("--sel","#"+t)}catch(e){}})();</script></head><body>
 <div class="app">
 <aside>
 <h1>중독 참고표</h1>
 <p class="sub">개·고양이 중독·이물 ${D.length}가지 · 처치와 검사 시기</p>
 <input id="q" type="search" placeholder="물질 또는 보호자 문장 검색" aria-label="검색">
 <div class="seg" role="radiogroup" aria-label="종"><label><input type="radio" name="sp" id="sp0" value="" checked>전체</label><label><input type="radio" name="sp" id="sp1" value="d">개</label><label><input type="radio" name="sp" id="sp2" value="c">고양이</label></div>
-<div class="tog"><label><input type="checkbox" id="em">응급만</label><label><input type="checkbox" id="an">해독제 있음</label><label><input type="checkbox" id="ms">놓친 검색어</label></div>
+<div class="tog"><label data-ko="응급만"><input type="checkbox" id="em" aria-label="응급만">Emergency</label><label data-ko="해독제 있음"><input type="checkbox" id="an" aria-label="해독제 있음">Antidote</label><label data-ko="놓친 검색어"><input type="checkbox" id="ms" aria-label="놓친 검색어">Keyword</label></div>
 <p id="probe"></p>
 <nav id="nav" aria-label="물질 목록"></nav>
 </aside>
